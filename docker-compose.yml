@@ -1,11 +1,32 @@
 services:
 
+  ollama:
+    image: ollama/ollama
+    container_name: ai-enterprise-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  postgres:
+    image: postgres:16
+    container_name: ai-enterprise-postgres
+    environment:
+      POSTGRES_DB: ai_enterprise_os
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
   backend:
     build:
       context: ./backend
     container_name: ai-enterprise-backend
     ports:
       - "8000:8000"
+    depends_on:
+      - postgres
+      - ollama
 
   frontend:
     build:
@@ -15,3 +36,6 @@ services:
       - "3000:3000"
     depends_on:
       - backend
+
+volumes:
+  ollama_data:

@@ -1,3 +1,5 @@
+from database.db import SessionLocal
+from database.models import Conversation
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -31,24 +33,23 @@ async def root():
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    try:
-        response = ceo_agent.run(request.message)
 
-        return {
-            "response": response
-        }
+    response = ceo_agent.run(request.message)
 
-    except Exception as e:
-        import traceback
+    db = SessionLocal()
 
-        print("==== ERREUR CHAT ====")
-        print(str(e))
-        traceback.print_exc()
+    conversation = Conversation(
+        question=request.message,
+        response=response
+    )
 
-        return {
-            "response": f"ERREUR: {str(e)}"
-        }
+    db.add(conversation)
+    db.commit()
+    db.close()
 
+    return {
+        "response": response
+    }
 
 @app.get("/test")
 async def test():
