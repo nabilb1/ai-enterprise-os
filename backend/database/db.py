@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = (
-    "postgresql://postgres:postgres@host.docker.internal:5432/ai_enterprise_os"
+   "postgresql://postgres:postgres@postgres:5432/ai_enterprise_os"
 )
 
 engine = create_engine(DATABASE_URL)
